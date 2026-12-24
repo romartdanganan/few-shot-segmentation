@@ -25,18 +25,33 @@ from the training objective:
 | New class at test time | copy the model, a few gradient steps on the support set, predict the query | build prototypes from the support set, one forward pass |
 | Ablation | | Proto-BW: prototypes down-weight ambiguous mask-boundary locations by \|2m - 1\| |
 
-## Project status
+## Results
 
-- [x] Feasibility pilot (`scripts/pilot_test.py`): pipeline runs and fits easily in 8 GB of VRAM (RTX 3070)
-- [x] Data pipeline with class-level train/val/test splits (no class in more than one role)
-- [x] Fine-tune, Proto and Proto-BW training, plus the evaluation protocol (k=1/k=5, several seeds)
-- [x] Two silent bugs fixed (prototype reshape, frozen training episodes), covered by `scripts/sanity_check.py` (9 tests)
-- [x] Seed-0 models retrained after both fixes; early single-seed analysis kept in `analysis/` and `results/`
-- [x] Full protocol pipeline (`scripts/run_experiments.py`) and stats/figures script, smoke-tested
-- [x] Full protocol run: tuning on validation classes, 30 training seeds, test evaluation (`experiments/`)
-- [x] Tables, statistical tests and figures from the full run (`experiments/report/`)
-- [x] Final report updated with the full-run results
-- [ ] Final presentation updated with the full-run results
+**Fine-tuning beat prototype-based training at both 1 and 5 examples.** Scores are on 200 classes never
+used in training, as mean ± standard deviation over 30 training seeds:
+
+| Method | mIoU, 1 example | mIoU, 5 examples | Test time per episode, 5 examples |
+|---|---|---|---|
+| **Fine-tune** | **0.808 ± 0.004** | **0.830 ± 0.002** | 311 ms |
+| Fine-tune, no test-time adaptation | 0.802 ± 0.007 | 0.800 ± 0.007 | 32 ms |
+| Proto | 0.768 ± 0.010 | 0.812 ± 0.003 | **17 ms** |
+| Proto-BW | 0.763 ± 0.009 | 0.809 ± 0.003 | **17 ms** |
+
+- Fine-tune led Proto for all 30 seeds at both settings (Holm-corrected p < 0.001).
+- Proto was about 19 times faster per new class and gained more from extra examples.
+- Down-weighting the mask boundary (Proto-BW) did not help: it was slightly worse with 5 examples.
+
+![Test mIoU for each training seed, by method and number of examples](experiments/report/fig_box.png)
+
+mIoU here averages foreground and background IoU, and the class split is this project's own, so these
+numbers are not directly comparable with published FSS-1000 results.
+
+## Report
+
+**[Read the full report (PDF, 6 pages)](report/few-shot-segmentation-report.pdf)** for the method, parameter
+tuning, statistical tests, error analysis, limitations and ethics.
+
+The experiments and the report are complete. The logs behind every reported number are in `experiments/`.
 
 ## Repository structure
 
@@ -56,6 +71,7 @@ from the training objective:
 │   ├── sanity_check.py     # synthetic-input tests of the core logic (no GPU or data needed)
 │   └── pilot_test.py       # original feasibility pilot (synthetic data, memory check)
 ├── configs/class_splits.json   # the fixed 700/100/200 class split (seed 0)
+├── report/             # the final report (PDF)
 ├── experiments/        # JSON logs of every run behind the final report (checkpoints not committed)
 ├── results/, analysis/, runs/  # earlier single-seed runs and their TensorBoard logs, kept for reference
 └── requirements.txt
@@ -130,7 +146,7 @@ Which files correspond to the report:
 | Statistical tests | `experiments/report/stats.md` / `stats.json` |
 | Cost table | `experiments/report/cost_table.md` (from each run's `history.json`; test times are medians) |
 | Validation curves / run distributions | `experiments/report/fig_val.png`, `fig_box.png` |
-| Per-class results, qualitative examples | `experiments/analysis/*_k5/` |
+| Per-class results, qualitative examples (only photos without a watermark or credit line are included) | `experiments/analysis/*_k5/` |
 | Friedman test | `experiments/report/friedman.json` |
 | Tests repeated on even and odd seeds; Proto vs Proto-BW at k=1 | `experiments/report/robustness.json`, end of `stats.md` |
 | Near-duplicate class check | `experiments/near_duplicates/summary.json` |
@@ -176,4 +192,5 @@ reference.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+The code is MIT licensed, see [LICENSE](LICENSE). That does not cover the FSS-1000 images shown in the example
+figures, or the pretrained SegFormer checkpoint, which NVIDIA licenses for research or evaluation use only.
