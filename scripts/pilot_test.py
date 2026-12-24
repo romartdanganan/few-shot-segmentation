@@ -19,9 +19,9 @@ number back in minutes:
                            by negative squared distance to the prototype
                            (Eq. 2). Optional distance-weighted ablation.
 
-Once this confirms the pipeline works and fits in memory, swap
-`SyntheticFewShotDataset` for a real FSS-1000 loader (see the TODO near the
-bottom) without touching the model or training code.
+This was the first feasibility check and runs on synthetic data only. The real
+FSS-1000 loader is in src/dataset.py and the full protocol is in
+scripts/run_experiments.py.
 
 Usage:
     python pilot_test.py --method baseline   --img-size 256 --episodes 20
@@ -241,11 +241,7 @@ def main():
     opt = torch.optim.AdamW(params, lr=args.lr)
     scaler = torch.amp.GradScaler("cuda", enabled=(args.amp and DEVICE.type == "cuda"))
 
-    # TODO: once this pilot confirms feasibility, replace this dataset with
-    # a real FSS-1000 loader: point it at a downloaded copy of the dataset
-    # (https://github.com/HKUSTCV/FSS-1000, mirrored on Kaggle), sample a
-    # class-folder per episode, and use the official image/mask filenames
-    # as support/query according to your train/val/test class-level split.
+    # Synthetic data only: the real FSS-1000 loader is in src/dataset.py.
     dataset = SyntheticFewShotDataset(args.episodes, args.k_shot, args.img_size)
     loader = torch.utils.data.DataLoader(dataset, batch_size=args.batch_size, shuffle=False)
 
