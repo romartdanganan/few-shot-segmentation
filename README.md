@@ -190,7 +190,7 @@ reference.
 - Snell et al., ["Prototypical Networks for Few-Shot Learning"](https://arxiv.org/abs/1703.05175), NeurIPS 2017
 - Li et al., ["FSS-1000: A 1000-Class Dataset for Few-Shot Segmentation"](https://arxiv.org/abs/1907.12347), CVPR 2020
 
-## License
+## Licence
 
 The code is MIT licensed, see [LICENSE](LICENSE). That does not cover the FSS-1000 images shown in the example
 figures, or the pretrained SegFormer checkpoint, which NVIDIA licenses for research or evaluation use only.
